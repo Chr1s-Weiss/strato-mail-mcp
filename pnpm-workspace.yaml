@@ -1,0 +1,5 @@
+# Supply-chain security settings
+minimumReleaseAge: 10080 # 7 days (in minutes), strict mode enabled by default
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
