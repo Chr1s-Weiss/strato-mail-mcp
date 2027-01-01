@@ -2,7 +2,10 @@
 
 ## Git & Commit Conventions
 
-- **User-owned commits:** Leave `git commit` and `git push` to the user unless explicitly asked.
+- **PR titles:**
+  - For a **single-commit PR**, use the exact first line of the commit message as the PR title.
+  - For a **multi-commit PR**, write a PR title that summarizes all commits in the PR while still following the scoped Conventional Commits format (`<type>(<context>): <message>`).
+- **No verification sections:** Never include `## Verification`, test results, or check summaries in commit messages or PR descriptions; keep bodies concise and focused on what changed.
 - **Conventional Commits format:** Whenever drafting or writing commit messages, always follow this exact format:
 
 ```text
@@ -35,9 +38,10 @@ Rules:
 
 ## Security & Supply-Chain Rules
 
-- **No secrets in repo:** Never store or commit real `.env` files inside this repository. Keep `.env` outside the workspace (e.g. `~/.config/strato-mail-mcp/.env`) and read configuration from process environment variables.
+- **No secrets in repo:** Never store or commit real `.env` files or secrets inside this repository. Keep `.env` and secrets outside the workspace (e.g. `~/.config/strato-mail-mcp/.env`) and read configuration from process environment variables.
+- **Redact secrets:** Always redact secrets, tokens, and credentials from logs and error messages.
 - **Dependency security (`pnpm-workspace.yaml`):** Keep `minimumReleaseAge: 10080` (7-day strict cooldown), `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`, and `strictDepBuilds: true`. Do not weaken or bypass these without explicit user approval.
-- **Transport & TLS:** Always enforce `TLSv1.2+` with certificate verification enabled and redact secrets from logs and error messages.
+- **Transport & TLS:** Always enforce `TLSv1.2+` with certificate verification enabled.
 
 ## Development & Verification
 
