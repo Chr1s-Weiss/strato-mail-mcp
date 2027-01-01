@@ -1,9 +1,9 @@
-import { ImapFlow, type FetchMessageObject, type MessageAddressObject } from "imapflow";
-import { simpleParser, type AddressObject } from "mailparser";
+import { ImapFlow } from "imapflow";
+import { simpleParser } from "mailparser";
 import type { StratoConfig } from "../config.js";
+import { sanitizeImapError } from "./errors.js";
+import { mapMessageSummary, mapParsedMessageDetail } from "./mappers.js";
 import type {
-  AttachmentMetadata,
-  EmailParticipant,
   FolderSummary,
   GetMessageInput,
   ListMessagesInput,
@@ -12,95 +12,7 @@ import type {
   MessageSummary,
 } from "./types.js";
 
-export class MailClientError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "MailClientError";
-  }
-}
-
-function mapEnvelopeAddresses(addresses?: readonly MessageAddressObject[]): EmailParticipant[] {
-  if (!addresses) {
-    return [];
-  }
-  return addresses.map((entry) => ({
-    name: entry.name?.trim() || null,
-    address: entry.address?.trim() || null,
-  }));
-}
-
-function mapParsedAddresses(
-  field: AddressObject | readonly AddressObject[] | undefined,
-): EmailParticipant[] {
-  if (!field) {
-    return [];
-  }
-  const list = Array.isArray(field) ? field : [field];
-  const participants: EmailParticipant[] = [];
-  for (const group of list) {
-    for (const entry of group.value) {
-      participants.push({
-        name: entry.name?.trim() || null,
-        address: entry.address?.trim() || null,
-      });
-    }
-  }
-  return participants;
-}
-
-function toIsoDate(value: Date | string | undefined): string | null {
-  if (!value) {
-    return null;
-  }
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
-function truncateText(
-  value: string | null,
-  maxChars: number,
-): { readonly content: string | null; readonly truncated: boolean } {
-  if (value === null) {
-    return { content: null, truncated: false };
-  }
-  if (value.length <= maxChars) {
-    return { content: value, truncated: false };
-  }
-  return {
-    content: value.slice(0, maxChars),
-    truncated: true,
-  };
-}
-
-function sanitizeImapError(error: unknown, secret: string): MailClientError {
-  const rawMessage = error instanceof Error ? error.message : "Unexpected IMAP error";
-  const redacted = secret.length > 0 ? rawMessage.split(secret).join("[REDACTED]") : rawMessage;
-
-  const code =
-    typeof error === "object" && error !== null && "authenticationFailed" in error
-      ? "AUTHENTICATION_FAILED"
-      : undefined;
-
-  if (code === "AUTHENTICATION_FAILED") {
-    return new MailClientError(
-      "IMAP authentication failed. Check STRATO_EMAIL and STRATO_PASSWORD.",
-    );
-  }
-
-  return new MailClientError(`IMAP operation failed: ${redacted}`);
-}
-
-function mapMessageSummary(message: FetchMessageObject): MessageSummary {
-  return {
-    uid: message.uid,
-    subject: message.envelope?.subject?.trim() || "(no subject)",
-    from: mapEnvelopeAddresses(message.envelope?.from),
-    to: mapEnvelopeAddresses(message.envelope?.to),
-    date: toIsoDate(message.envelope?.date ?? message.internalDate),
-    flags: message.flags ? [...message.flags].toSorted() : [],
-    size: typeof message.size === "number" ? message.size : null,
-  };
-}
+export { MailClientError } from "./errors.js";
 
 export class StratoImapClient implements MailClient {
   private readonly config: StratoConfig;
@@ -227,33 +139,15 @@ export class StratoImapClient implements MailClient {
           skipImageLinks: true,
         });
 
-        const textResult = truncateText(parsed.text?.trim() || null, input.maxBodyChars);
-        const rawHtml = input.includeHtml && typeof parsed.html === "string" ? parsed.html : null;
-        const htmlResult = truncateText(rawHtml, input.maxBodyChars);
-
-        const attachments: AttachmentMetadata[] = parsed.attachments.map((attachment) => ({
-          filename: attachment.filename ?? null,
-          contentType: attachment.contentType,
-          size: attachment.size,
-          contentDisposition: attachment.contentDisposition ?? null,
-        }));
-
-        return {
+        return mapParsedMessageDetail({
           uid: fetched.uid,
           folder: input.folder,
-          messageId: parsed.messageId ?? null,
-          subject: parsed.subject?.trim() || "(no subject)",
-          from: mapParsedAddresses(parsed.from),
-          to: mapParsedAddresses(parsed.to),
-          cc: mapParsedAddresses(parsed.cc),
-          date: toIsoDate(parsed.date ?? fetched.internalDate),
-          flags: fetched.flags ? [...fetched.flags].toSorted() : [],
-          text: textResult.content,
-          textTruncated: textResult.truncated,
-          html: htmlResult.content,
-          htmlTruncated: htmlResult.truncated,
-          attachments,
-        };
+          flags: fetched.flags,
+          internalDate: fetched.internalDate,
+          parsed,
+          maxBodyChars: input.maxBodyChars,
+          includeHtml: input.includeHtml,
+        });
       } finally {
         lock.release();
       }
