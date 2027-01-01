@@ -6,6 +6,7 @@ A security-focused Model Context Protocol (MCP) server for **Strato Mail**, buil
 
 - `list_folders` — List IMAP folders with total and unread message counts.
 - `list_messages` — List recent email summaries in a folder (newest first, optional `unseenOnly` filter).
+- `search_messages` — Search emails by inclusive date range (`startDate`/`endDate`), sender, recipient, subject, body text, or read/flagged status with pagination.
 - `get_message` — Fetch email headers, text (and optional HTML) body, and attachment metadata by UID using a read-only mailbox lock (does not mark emails as read or write attachments to disk).
 
 ## Security Defaults

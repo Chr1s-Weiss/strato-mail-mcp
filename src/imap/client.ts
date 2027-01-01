@@ -3,6 +3,7 @@ import { simpleParser } from "mailparser";
 import type { StratoConfig } from "../config.js";
 import { sanitizeImapError } from "./errors.js";
 import { mapMessageSummary, mapParsedMessageDetail } from "./mappers.js";
+import { searchMessagesWithClient } from "./search.js";
 import type {
   FolderSummary,
   GetMessageInput,
@@ -10,6 +11,8 @@ import type {
   MailClient,
   MessageDetail,
   MessageSummary,
+  SearchMessagesInput,
+  SearchMessagesResult,
 } from "./types.js";
 
 export { MailClientError } from "./errors.js";
@@ -152,5 +155,9 @@ export class StratoImapClient implements MailClient {
         lock.release();
       }
     });
+  }
+
+  async searchMessages(input: SearchMessagesInput): Promise<SearchMessagesResult> {
+    return this.withConnection((client) => searchMessagesWithClient(client, input));
   }
 }

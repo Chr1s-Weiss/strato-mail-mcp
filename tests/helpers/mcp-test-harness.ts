@@ -9,6 +9,8 @@ import type {
   MailClient,
   MessageDetail,
   MessageSummary,
+  SearchMessagesInput,
+  SearchMessagesResult,
 } from "../../src/imap/types.js";
 import { createStratoMailServer } from "../../src/server.js";
 import type { ToolRegistrar } from "../../src/tools/common.js";
@@ -18,6 +20,9 @@ export function createFakeMailClient(): {
   listFolders: ReturnType<typeof vi.fn<() => Promise<FolderSummary[]>>>;
   listMessages: ReturnType<typeof vi.fn<(input: ListMessagesInput) => Promise<MessageSummary[]>>>;
   getMessage: ReturnType<typeof vi.fn<(input: GetMessageInput) => Promise<MessageDetail | null>>>;
+  searchMessages: ReturnType<
+    typeof vi.fn<(input: SearchMessagesInput) => Promise<SearchMessagesResult>>
+  >;
 } {
   const listFolders = vi.fn<() => Promise<FolderSummary[]>>().mockResolvedValue([
     {
@@ -62,11 +67,34 @@ export function createFakeMailClient(): {
       attachments: [],
     });
 
+  const searchMessages = vi
+    .fn<(input: SearchMessagesInput) => Promise<SearchMessagesResult>>()
+    .mockResolvedValue({
+      folder: "INBOX",
+      startDate: null,
+      endDate: null,
+      totalMatched: 1,
+      returnedCount: 1,
+      hasMore: false,
+      messages: [
+        {
+          uid: 101,
+          subject: "Welcome to Strato",
+          from: [{ name: "Strato", address: "info@strato.de" }],
+          to: [{ name: null, address: "user@example.de" }],
+          date: "2027-01-01T10:00:00.000Z",
+          flags: ["\\Seen"],
+          size: 1024,
+        },
+      ],
+    });
+
   return {
-    client: { listFolders, listMessages, getMessage },
+    client: { listFolders, listMessages, getMessage, searchMessages },
     listFolders,
     listMessages,
     getMessage,
+    searchMessages,
   };
 }
 

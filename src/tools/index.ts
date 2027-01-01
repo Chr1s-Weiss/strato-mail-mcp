@@ -4,11 +4,13 @@ import type { ToolRegistrar } from "./common.js";
 import { registerGetMessageTool } from "./get-message.js";
 import { registerListFoldersTool } from "./list-folders.js";
 import { registerListMessagesTool } from "./list-messages.js";
+import { registerSearchMessagesTool } from "./search-messages.js";
 
 const READ_ONLY_TOOLS: readonly ToolRegistrar[] = [
   registerListFoldersTool,
   registerListMessagesTool,
   registerGetMessageTool,
+  registerSearchMessagesTool,
 ];
 
 export function registerTools(server: McpServer, mailClient: MailClient): void {
