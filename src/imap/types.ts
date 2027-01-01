@@ -58,8 +58,33 @@ export interface GetMessageInput {
   readonly includeHtml: boolean;
 }
 
+export interface SearchMessagesInput {
+  readonly folder: string;
+  readonly startDate?: string | undefined;
+  readonly endDate?: string | undefined;
+  readonly from?: string | undefined;
+  readonly to?: string | undefined;
+  readonly subject?: string | undefined;
+  readonly query?: string | undefined;
+  readonly unseenOnly: boolean;
+  readonly flaggedOnly: boolean;
+  readonly limit: number;
+  readonly offset: number;
+}
+
+export interface SearchMessagesResult {
+  readonly folder: string;
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+  readonly totalMatched: number;
+  readonly returnedCount: number;
+  readonly hasMore: boolean;
+  readonly messages: readonly MessageSummary[];
+}
+
 export interface MailClient {
   listFolders(): Promise<FolderSummary[]>;
   listMessages(input: ListMessagesInput): Promise<MessageSummary[]>;
   getMessage(input: GetMessageInput): Promise<MessageDetail | null>;
+  searchMessages(input: SearchMessagesInput): Promise<SearchMessagesResult>;
 }

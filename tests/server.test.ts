@@ -19,7 +19,7 @@ describe("strato-mail-mcp server", () => {
     const { tools } = await harness.mcpClient.listTools();
     const names = tools.map((tool) => tool.name).toSorted();
 
-    expect(names).toEqual(["get_message", "list_folders", "list_messages"]);
+    expect(names).toEqual(["get_message", "list_folders", "list_messages", "search_messages"]);
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint).toBe(true);
       expect(tool.annotations?.destructiveHint).toBe(false);
