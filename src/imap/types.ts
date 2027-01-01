@@ -82,9 +82,25 @@ export interface SearchMessagesResult {
   readonly messages: readonly MessageSummary[];
 }
 
+export interface GetMessagesInput {
+  readonly folder: string;
+  readonly uids: readonly number[];
+  readonly maxBodyChars: number;
+  readonly includeHtml: boolean;
+}
+
+export interface GetMessagesResult {
+  readonly folder: string;
+  readonly requestedCount: number;
+  readonly returnedCount: number;
+  readonly missingUids: readonly number[];
+  readonly messages: readonly MessageDetail[];
+}
+
 export interface MailClient {
   listFolders(): Promise<FolderSummary[]>;
   listMessages(input: ListMessagesInput): Promise<MessageSummary[]>;
   getMessage(input: GetMessageInput): Promise<MessageDetail | null>;
   searchMessages(input: SearchMessagesInput): Promise<SearchMessagesResult>;
+  getMessages(input: GetMessagesInput): Promise<GetMessagesResult>;
 }

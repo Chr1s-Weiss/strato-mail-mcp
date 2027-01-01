@@ -1,12 +1,15 @@
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import type { StratoConfig } from "../config.js";
+import { getMessagesWithClient } from "./batch.js";
 import { sanitizeImapError } from "./errors.js";
 import { mapMessageSummary, mapParsedMessageDetail } from "./mappers.js";
 import { searchMessagesWithClient } from "./search.js";
 import type {
   FolderSummary,
   GetMessageInput,
+  GetMessagesInput,
+  GetMessagesResult,
   ListMessagesInput,
   MailClient,
   MessageDetail,
@@ -159,5 +162,9 @@ export class StratoImapClient implements MailClient {
 
   async searchMessages(input: SearchMessagesInput): Promise<SearchMessagesResult> {
     return this.withConnection((client) => searchMessagesWithClient(client, input));
+  }
+
+  async getMessages(input: GetMessagesInput): Promise<GetMessagesResult> {
+    return this.withConnection((client) => getMessagesWithClient(client, input));
   }
 }
