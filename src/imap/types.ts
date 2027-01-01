@@ -97,10 +97,29 @@ export interface GetMessagesResult {
   readonly messages: readonly MessageDetail[];
 }
 
+export interface GetThreadInput {
+  readonly folder: string;
+  readonly uid: number;
+  readonly maxMessages: number;
+  readonly maxBodyChars: number;
+  readonly includeHtml: boolean;
+}
+
+export interface GetThreadResult {
+  readonly folder: string;
+  readonly anchorUid: number;
+  readonly subject: string;
+  readonly totalFound: number;
+  readonly returnedCount: number;
+  readonly truncated: boolean;
+  readonly messages: readonly MessageDetail[];
+}
+
 export interface MailClient {
   listFolders(): Promise<FolderSummary[]>;
   listMessages(input: ListMessagesInput): Promise<MessageSummary[]>;
   getMessage(input: GetMessageInput): Promise<MessageDetail | null>;
   searchMessages(input: SearchMessagesInput): Promise<SearchMessagesResult>;
   getMessages(input: GetMessagesInput): Promise<GetMessagesResult>;
+  getThread(input: GetThreadInput): Promise<GetThreadResult | null>;
 }

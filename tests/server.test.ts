@@ -22,6 +22,7 @@ describe("strato-mail-mcp server", () => {
     expect(names).toEqual([
       "get_message",
       "get_messages",
+      "get_thread",
       "list_folders",
       "list_messages",
       "search_messages",

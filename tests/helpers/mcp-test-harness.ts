@@ -7,6 +7,8 @@ import type {
   GetMessageInput,
   GetMessagesInput,
   GetMessagesResult,
+  GetThreadInput,
+  GetThreadResult,
   ListMessagesInput,
   MailClient,
   MessageDetail,
@@ -26,6 +28,7 @@ export function createFakeMailClient(): {
     typeof vi.fn<(input: SearchMessagesInput) => Promise<SearchMessagesResult>>
   >;
   getMessages: ReturnType<typeof vi.fn<(input: GetMessagesInput) => Promise<GetMessagesResult>>>;
+  getThread: ReturnType<typeof vi.fn<(input: GetThreadInput) => Promise<GetThreadResult | null>>>;
 } {
   const listFolders = vi.fn<() => Promise<FolderSummary[]>>().mockResolvedValue([
     {
@@ -119,13 +122,43 @@ export function createFakeMailClient(): {
       ],
     });
 
+  const getThread = vi
+    .fn<(input: GetThreadInput) => Promise<GetThreadResult | null>>()
+    .mockResolvedValue({
+      folder: "INBOX",
+      anchorUid: 101,
+      subject: "Welcome to Strato",
+      totalFound: 1,
+      returnedCount: 1,
+      truncated: false,
+      messages: [
+        {
+          uid: 101,
+          folder: "INBOX",
+          messageId: "<msg-101@strato.de>",
+          subject: "Welcome to Strato",
+          from: [{ name: "Strato", address: "info@strato.de" }],
+          to: [{ name: null, address: "user@example.de" }],
+          cc: [],
+          date: "2027-01-01T10:00:00.000Z",
+          flags: ["\\Seen"],
+          text: "Hello from Strato.",
+          textTruncated: false,
+          html: null,
+          htmlTruncated: false,
+          attachments: [],
+        },
+      ],
+    });
+
   return {
-    client: { listFolders, listMessages, getMessage, searchMessages, getMessages },
+    client: { listFolders, listMessages, getMessage, searchMessages, getMessages, getThread },
     listFolders,
     listMessages,
     getMessage,
     searchMessages,
     getMessages,
+    getThread,
   };
 }
 
