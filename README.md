@@ -10,6 +10,7 @@ A security-focused Model Context Protocol (MCP) server for **Strato Mail**, buil
 - `get_message` — Fetch email headers, text (and optional HTML) body, and attachment metadata by UID using a read-only mailbox lock (does not mark emails as read or write attachments to disk).
 - `get_messages` — Batch-fetch up to 20 messages by UID over a single read-only IMAP connection.
 - `get_thread` — Retrieve an email conversation thread chronologically by `References`/`In-Reply-To` headers (with subject fallback).
+- `get_attachment` — Read a single attachment in memory with a strict size limit (UTF-8 for text types, base64 for binary; never writes to disk).
 
 ## Security Defaults
 
