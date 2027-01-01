@@ -5,6 +5,8 @@ import { vi } from "vitest";
 import type {
   FolderSummary,
   GetMessageInput,
+  GetMessagesInput,
+  GetMessagesResult,
   ListMessagesInput,
   MailClient,
   MessageDetail,
@@ -23,6 +25,7 @@ export function createFakeMailClient(): {
   searchMessages: ReturnType<
     typeof vi.fn<(input: SearchMessagesInput) => Promise<SearchMessagesResult>>
   >;
+  getMessages: ReturnType<typeof vi.fn<(input: GetMessagesInput) => Promise<GetMessagesResult>>>;
 } {
   const listFolders = vi.fn<() => Promise<FolderSummary[]>>().mockResolvedValue([
     {
@@ -89,12 +92,40 @@ export function createFakeMailClient(): {
       ],
     });
 
+  const getMessages = vi
+    .fn<(input: GetMessagesInput) => Promise<GetMessagesResult>>()
+    .mockResolvedValue({
+      folder: "INBOX",
+      requestedCount: 1,
+      returnedCount: 1,
+      missingUids: [],
+      messages: [
+        {
+          uid: 101,
+          folder: "INBOX",
+          messageId: "<msg-101@strato.de>",
+          subject: "Welcome to Strato",
+          from: [{ name: "Strato", address: "info@strato.de" }],
+          to: [{ name: null, address: "user@example.de" }],
+          cc: [],
+          date: "2027-01-01T10:00:00.000Z",
+          flags: ["\\Seen"],
+          text: "Hello from Strato.",
+          textTruncated: false,
+          html: null,
+          htmlTruncated: false,
+          attachments: [],
+        },
+      ],
+    });
+
   return {
-    client: { listFolders, listMessages, getMessage, searchMessages },
+    client: { listFolders, listMessages, getMessage, searchMessages, getMessages },
     listFolders,
     listMessages,
     getMessage,
     searchMessages,
+    getMessages,
   };
 }
 
