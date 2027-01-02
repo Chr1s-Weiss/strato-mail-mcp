@@ -20,6 +20,7 @@ describe("strato-mail-mcp server", () => {
     const names = tools.map((tool) => tool.name).toSorted();
 
     expect(names).toEqual([
+      "get_attachment",
       "get_message",
       "get_messages",
       "get_thread",

@@ -3,7 +3,9 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { vi } from "vitest";
 import type {
+  AttachmentContent,
   FolderSummary,
+  GetAttachmentInput,
   GetMessageInput,
   GetMessagesInput,
   GetMessagesResult,
@@ -29,6 +31,9 @@ export function createFakeMailClient(): {
   >;
   getMessages: ReturnType<typeof vi.fn<(input: GetMessagesInput) => Promise<GetMessagesResult>>>;
   getThread: ReturnType<typeof vi.fn<(input: GetThreadInput) => Promise<GetThreadResult | null>>>;
+  getAttachment: ReturnType<
+    typeof vi.fn<(input: GetAttachmentInput) => Promise<AttachmentContent | null>>
+  >;
 } {
   const listFolders = vi.fn<() => Promise<FolderSummary[]>>().mockResolvedValue([
     {
@@ -151,14 +156,37 @@ export function createFakeMailClient(): {
       ],
     });
 
+  const getAttachment = vi
+    .fn<(input: GetAttachmentInput) => Promise<AttachmentContent | null>>()
+    .mockResolvedValue({
+      uid: 101,
+      folder: "INBOX",
+      index: 0,
+      filename: "notes.txt",
+      contentType: "text/plain",
+      size: 11,
+      contentDisposition: "attachment",
+      encoding: "utf-8",
+      content: "hello world",
+    });
+
   return {
-    client: { listFolders, listMessages, getMessage, searchMessages, getMessages, getThread },
+    client: {
+      listFolders,
+      listMessages,
+      getMessage,
+      searchMessages,
+      getMessages,
+      getThread,
+      getAttachment,
+    },
     listFolders,
     listMessages,
     getMessage,
     searchMessages,
     getMessages,
     getThread,
+    getAttachment,
   };
 }
 

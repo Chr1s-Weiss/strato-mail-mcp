@@ -115,6 +115,26 @@ export interface GetThreadResult {
   readonly messages: readonly MessageDetail[];
 }
 
+export interface GetAttachmentInput {
+  readonly folder: string;
+  readonly uid: number;
+  readonly index?: number | undefined;
+  readonly filename?: string | undefined;
+  readonly maxBytes: number;
+}
+
+export interface AttachmentContent {
+  readonly uid: number;
+  readonly folder: string;
+  readonly index: number;
+  readonly filename: string | null;
+  readonly contentType: string;
+  readonly size: number;
+  readonly contentDisposition: string | null;
+  readonly encoding: "utf-8" | "base64";
+  readonly content: string;
+}
+
 export interface MailClient {
   listFolders(): Promise<FolderSummary[]>;
   listMessages(input: ListMessagesInput): Promise<MessageSummary[]>;
@@ -122,4 +142,5 @@ export interface MailClient {
   searchMessages(input: SearchMessagesInput): Promise<SearchMessagesResult>;
   getMessages(input: GetMessagesInput): Promise<GetMessagesResult>;
   getThread(input: GetThreadInput): Promise<GetThreadResult | null>;
+  getAttachment(input: GetAttachmentInput): Promise<AttachmentContent | null>;
 }
