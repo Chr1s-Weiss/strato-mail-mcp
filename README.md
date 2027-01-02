@@ -9,6 +9,7 @@ A security-focused Model Context Protocol (MCP) server for **Strato Mail**, buil
 - `search_messages` — Search emails by inclusive date range (`startDate`/`endDate`), sender, recipient, subject, body text, or read/flagged status with pagination.
 - `get_message` — Fetch email headers, text (and optional HTML) body, and attachment metadata by UID using a read-only mailbox lock (does not mark emails as read or write attachments to disk).
 - `get_messages` — Batch-fetch up to 20 messages by UID over a single read-only IMAP connection.
+- `get_thread` — Retrieve an email conversation thread chronologically by `References`/`In-Reply-To` headers (with subject fallback).
 
 ## Security Defaults
 
